@@ -1,6 +1,6 @@
 # Handoff metadata — making trust legible between stages
 
-Optional hardening. ICM tells an agent *where* to look; it never tells the agent whether what it finds is current, whether a human actually signed off, or whether the number in it was computed or guessed. This file closes that gap using the Open Knowledge Format (OKF) — Google Cloud's markdown+YAML convention for labeling knowledge (v0.1 2026-06, v0.2 2026-07-25, [spec](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)).
+Optional hardening. ICM tells an agent *where* to look; it never tells the agent whether what it finds is current, whether a human actually signed off, or whether the number in it was computed or guessed. This file closes that gap using the Open Knowledge Format (OKF) — Google Cloud's markdown+YAML convention for labeling knowledge ([v0.3 spec](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md); v0.3 announced 2026-11-18).
 
 ICM is **position-addressed**: where a file sits says what stage it belongs to. OKF is **label-addressed**: what a file's header says is what it is. They compose cleanly — OKF headers on ICM stage outputs, nothing else changes.
 
@@ -41,8 +41,10 @@ sources:
 Field notes that matter:
 
 - **`verified:` is a list.** Each entry is `{ by, at }`. `by` is an actor string — `human:name`, `agent/name`, `process:name`. This is the important one for ICM: it is **the human gate, written down**. Invariant 6 requires a person as the check where an output carries money, tax, legal or compliance weight; a `verified` entry with a `human:` actor is that fact made checkable by the next stage instead of assumed. A script or model check still writes `check.md`, and may add a `process:` entry. A single mapping (`verified: { by: …, at: … }`) is also valid, but prefer the list — a human sign-off and a machine check are two different entries.
+- **A sign-off expires when the output is regenerated.** A `verified` entry counts only if its `at` is on or after `generated.at`. Older entries stay as history. Regenerating after a source change therefore needs a new sign-off.
+- **Only `human:` counts as a person.** A `team:` actor (new in v0.3) is not a person's sign-off.
 - **`stale_after:` is an absolute date, deliberately.** Not a TTL. Staleness becomes a plain date comparison with no reference to when the file happened to be read.
-- **`sources:` is provenance, and it is the audit trail.** Relative paths to the upstream stage outputs this was derived from. When someone asks "where did this figure come from," the chain walks backward without anyone remembering.
+- **`sources:` is provenance, and it is the audit trail.** Relative paths to the upstream stage outputs this was derived from, resolved from the file that holds them (v0.3; a leading `/` means the bundle root). When someone asks "where did this figure come from," the chain walks backward without anyone remembering.
 - **`generated:` is a single mapping**, unlike `verified:`.
 
 ## Wiring it into a stage contract
@@ -53,7 +55,7 @@ The metadata is inert unless a contract tells the agent to read it. Two addition
 ## Inputs
 - Working (this run): ../02_reconciliation/output/reconciled_ledger.md
   - Before using: check `stale_after` against today. If past, STOP and report — do not compute on expired books.
-  - Before using: check `verified` contains a `human:` entry. If absent, the stage-2 gate has not happened. STOP.
+  - Before using: check `verified` contains a `human:` entry with `at` on or after `generated.at`. If absent, the stage-2 check has not happened. STOP.
 - Reference (every run): ../../_config/chart_of_accounts.md
 
 ## Outputs
