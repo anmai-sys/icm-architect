@@ -19,11 +19,19 @@ Every ICM starts from these ten. They are defaults: when you know what works and
 3. **Numbering encodes order.** `01_`, `02_`, ... where sequence matters.
 4. **Every working folder has a contract.** A `CONTEXT.md`: what it reads (inputs), what it does (process), what it writes (outputs), how it is checked. See [assets/templates/stage-CONTEXT.md](assets/templates/stage-CONTEXT.md).
 5. **Factory vs. product** (continuous delivery). Reference material (rules, voice, schemas, templates: stable across runs) lives apart from working artifacts (outputs, drafts: new every run), because they ask different things of the model: references constrain, inputs are worked on. Configure the factory once; the product is what each run emits.
-6. **Every step ends at a check** (Horvitz, Shneiderman). Each output is a plain file a person can open, edit and save. Nothing moves on until it passes the check its stage names under `## Check`: a person, a script, or a small model. A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`; a fail stops the run there. The stop is the point: a wrong turn caught here is not amplified downstream.
+6. **Every step ends at a check** (Horvitz, Shneiderman). Each output is a plain file a person can open, edit and save. Nothing moves on until it passes the check its stage names under `## Check`: a person, a script, or a small model. A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`; a fail stops the run there. Where an output carries money, tax, legal or compliance weight, a person is the required check: a script or model may check first, never instead. That sign-off can be recorded in the output's frontmatter ([references/handoff-metadata.md](references/handoff-metadata.md)). The stop is the point: a wrong turn caught here is not amplified downstream.
 7. **Load only what the step needs.** A step reads its contract, its references and its inputs, never the whole workspace: under about 8,000 tokens. Prevent, don't compress.
 8. **Plain text, linkable, queryable** (Kernighan, Pike). Markdown + YAML frontmatter. Links make it a graph; frontmatter labels make it queryable. One home per fact; a link beats a copy. Links and input paths are relative and must resolve; wikilinks only in a declared Obsidian vault. The first heading names the file and its job, so `grep -rm1 '^# ' .` lists any tree.
 9. **Status lives on disk:** what exists, or one status line in the file it describes. Generated indexes (`_index.md`, file maps) are rebuilt by script, never hand-edited.
 10. **Instantiate by copying.** A new unit of work is a copy of a template, not a blank page. Templates live in `_templates/`, scripts in `_tools/`.
+
+## Detect environment
+
+Before either mode: check whether file-read and file-write tools are available.
+
+- **Available**: a real filesystem. Everything below applies as written.
+- **Not available, but a Claude Project exists**: no live folder tree, only Custom Instructions plus Knowledge files. Read [references/environment-adaptation.md](references/environment-adaptation.md) and apply its translation table in both modes.
+- **Neither**: nowhere to keep a workspace. Say so; don't scaffold into bare chat.
 
 ## Choose a mode
 
@@ -52,7 +60,7 @@ The forms below are recipes over these. Nest them freely; each level keeps its o
 - What does "done" look like: what artifact leaves the workspace?
 - Who else touches this, and what do they need to find without asking you?
 
-Their pauses become stage boundaries. Their "I always check X before Y" become checks. Their "it always has to sound like / follow Z" becomes factory reference material.
+Their pauses become stage boundaries. Their "I always check X before Y" become checks. Their "it always has to sound like / follow Z" becomes factory reference material. Leave the answers behind as `setup/discovery-questionnaire.md` ([template](assets/templates/discovery-questionnaire.md)), reusable on a re-run or handoff, and apply its fit check before building. It decides the shape; `setup/questionnaire.md` (step 4) configures a shape already chosen.
 
 **2. Pick the form.** Read [references/forms.md](references/forms.md) and choose:
 
@@ -109,6 +117,7 @@ Then run the form's own checks, in its reference. If a step fails, fix the struc
 ## Guardrails
 
 - **Don't over-structure.** The ladder runs: chat, then a saved prompt or skill, then folders and one agent. Only climb when the rung below is genuinely automated and repeating. A workspace for a thing done twice is scaffolding, not architecture.
+- **Static portable knowledge is not a pipeline.** When other teams or systems consume it and nothing runs, a flat labeled bundle beats a numbered tree: see the last section of [references/handoff-metadata.md](references/handoff-metadata.md).
 - **Let it harden.** A step that is code names its command, run from the workspace root, e.g. `` 3. Run `python _tools/count_rows.py stages/03_tally/output/rows.csv` ``: the command is the step. A stage may keep `examples/`, one real input and one good output from a run you liked, listed under Inputs. In a working ICM, fold a stage nobody edits, script a check that never fails, and split a contract that keeps growing.
 - **Know where ICM loses.** Real-time multi-agent collaboration, high-concurrency multi-user serving, and automated mid-pipeline branching genuinely need framework code. ICM is for sequential, checked, repeatable work: most knowledge work, but not all of it.
 
@@ -118,5 +127,7 @@ Then run the form's own checks, in its reference. If a step fails, fix the struc
 - [references/forms.md](references/forms.md): the five forms in depth: skeletons, moves, failure modes. Read at step 2 of Build or Restructure.
 - [references/system-map.md](references/system-map.md): the audit pipeline for a System map. Read when that form is chosen.
 - [references/bundle-from-sources.md](references/bundle-from-sources.md): building a Knowledge bundle from transcripts, interviews or research, with every quote checked. Read when that variant is chosen.
-- [assets/templates/](assets/templates/): copyable starters. Any form: `entry.md` (copied to the root as `AGENTS.md`), `CONTEXT.md`, `stage-CONTEXT.md`, `questionnaire.md`. Context map: `context-map-node.md`, `context-map-schema.md`. System map: `object.md`, `process.md`. Bundle from sources: `concept.md`, `source.md`, `plan.md`, `claim.md`, `bundle-schema.md`, `keep-out.txt`.
+- [references/environment-adaptation.md](references/environment-adaptation.md): real filesystem vs. Claude Project. Read at "Detect environment" when there are no file tools.
+- [references/handoff-metadata.md](references/handoff-metadata.md): optional provenance frontmatter and computed-number rules. Read when outputs carry money, legal or compliance weight, when a pipeline re-runs on changing source data, when someone other than the author runs a stage, or when reference material travels to another workspace.
+- [assets/templates/](assets/templates/): copyable starters. Any form: `discovery-questionnaire.md` (before the build), `entry.md` (copied to the root as `AGENTS.md`), `CONTEXT.md`, `stage-CONTEXT.md`, `questionnaire.md`. Context map: `context-map-node.md`, `context-map-schema.md`. System map: `object.md`, `process.md`. Bundle from sources: `concept.md`, `source.md`, `plan.md`, `claim.md`, `bundle-schema.md`, `keep-out.txt`.
 - [scripts/](scripts/): optional standard-library Python, copied into a workspace's `_tools/`. `links.py` checks that links and input paths resolve (`--graph` also writes the graph); `viz.py` draws one or more graphs as `viz.html`; `index.py` writes `_index.md` from the notes; `quotes.py` checks quotes against their sources and keeps keep-out phrases out.

@@ -21,4 +21,5 @@ Do NOT load: {anything an eager agent would wrongly pull in: other stages' refer
 {For a shelf of notes instead of a stage: the notes this folder holds and the sections each must carry, from `_meta/schema.md`.}
 
 ## Check
+<!-- Money, tax, legal or compliance output: a person is the required check. Optional hardening: references/handoff-metadata.md in the skill. -->
 {Who or what checks, as one concrete act: a person reads it aloud / `_tools/{script}.py` confirms the totals / a small model answers {question}. A check that isn't a person writes `check.md` beside the output, first line `pass` or `fail: <why>`. Edit the output in place; the next stage reads whatever is here.}

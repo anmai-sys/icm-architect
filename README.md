@@ -7,6 +7,8 @@ ICM (Interpretable Context Methodology) replaces orchestration code with structu
 - Paper: [Interpretable Context Methodology: Folder Structure as Agent Architecture](https://arxiv.org/abs/2603.16021) (Van Clief & McDermott)
 - Community: [Clief Notes](https://www.skool.com/cliefnotes)
 
+Forked from [RinDig/icm-architect](https://github.com/RinDig/icm-architect) (MIT). This fork adds a Claude Project fallback (`references/environment-adaptation.md`), provenance and computed-number rules (`references/handoff-metadata.md`), a pre-build discovery questionnaire, and a rule that a person checks any output with money, tax, legal or compliance weight.
+
 ## What it does
 
 Two modes:
